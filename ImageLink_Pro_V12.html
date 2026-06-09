@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImageLink Pro | SellersFlow</title>
+<style>
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap');
+
+:root {
+  --sf-blue: #0099ff;
+  --sf-dark: #0f1115;
+  --sf-card: #181b21;
+  --sf-border: #2d323b;
+  --sf-text: #ffffff;
+  --sf-muted: #94a3b8;
+  
+  --bg: var(--sf-dark);
+  --surface: var(--sf-card);
+  --surface2: #1e232b;
+  --border: var(--sf-border);
+  --accent: var(--sf-blue);
+  --accent2: #00d4ff;
+  --text: var(--sf-text);
+  --muted: var(--sf-muted);
+  --success: #10b981;
+  --error: #ef4444;
+  --warn: #f59e0b;
+  --font-main: 'General Sans', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-main);min-height:100vh;overflow-x:hidden;}
+
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: 
+    radial-gradient(circle at 15% 15%, rgba(0, 153, 255, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 85% 85%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+}
+
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:48px 24px;}
+
+/* Header com logo - corrigido */
+.header-flex { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; flex-wrap: wrap; gap: 16px; }
+.logo-area { display: flex; flex-direction: column; }
+.sellersflow-logo {
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #0099ff, #00d4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.tool-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+h1{ font-size: clamp(24px, 4vw, 42px); font-weight: 700; letter-spacing: -0.02em; color: #fff; margin-bottom: 8px; }
+.sub{ font-size: 14px; color: var(--muted); max-width: 500px; line-height: 1.6; }
+
+/* Steps */
+.steps{display:flex;align-items:center;margin-bottom:40px;flex-wrap:wrap;gap:12px;}
+.step{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+.step-num{width:28px;height:28px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .3s;}
+.step.active{color: var(--text);}
+.step.active .step-num{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow: 0 0 15px rgba(0,153,255,0.4);}
+.step.done .step-num{background:var(--success);border-color:var(--success);color:#fff;}
+.step-sep{width:24px;height:1px;background:var(--border);}
+
+/* Platforms */
+.picker-title{font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;}
+.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;}
+.plat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px 20px;cursor:pointer;transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:140px;}
+.plat:hover{border-color:var(--accent);transform:translateY(-4px);background:rgba(255,255,255,0.02);}
+
+.plat-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+
+.plat[data-p="meli"].selected { border-color: #ffe600; background: rgba(255, 230, 0, 0.06); box-shadow: 0 0 20px rgba(255, 230, 0, 0.1); }
+.plat[data-p="shopee"].selected { border-color: #f26522; background: rgba(242, 101, 34, 0.06); box-shadow: 0 0 20px rgba(242, 101, 34, 0.1); }
+.plat[data-p="walmart"].selected { border-color: #0071dc; background: rgba(0, 113, 220, 0.06); box-shadow: 0 0 20px rgba(0, 113, 220, 0.1); }
+
+.plat-name{font-size:14px;font-weight:600;margin-bottom:4px;color:var(--text);}
+.plat-size{font-size:11px;color:var(--muted);}
+.plat-check{position:absolute;top:12px;right:12px;width:20px;height:20px;background:var(--accent);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:10px;color:#fff;}
+.plat.selected .plat-check{display:flex;}
+
+.plat[data-p="meli"] .plat-check { background: #ffe600; color: #000; }
+.plat[data-p="shopee"] .plat-check { background: #f26522; }
+.plat[data-p="walmart"] .plat-check { background: #0071dc; }
+
+/* Drop Zone */
+.drop{border:2px dashed var(--border);border-radius:20px;padding:60px 40px;text-align:center;cursor:pointer;transition:all .3s;background:var(--surface);margin-bottom:24px;position:relative;overflow:hidden;}
+.drop:hover,.drop.over{border-color:var(--accent);background:rgba(0,153,255,0.03);}
+.drop-icon{font-size:48px;display:block;margin-bottom:16px;opacity:0.8;}
+.drop-title{font-size:18px;font-weight:600;margin-bottom:8px;}
+.drop-sub{font-size:13px;color:var(--muted);}
+#fileInput{display:none;}
+
+/* Grid */
+.grid-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.badge{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--text);font-weight:500;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:32px;}
+.icard{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:relative;transition:all .3s;}
+.icard:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow: 0 10px 20px rgba(0,0,0,0.2);}
+.thumb-wrap { position: relative; width: 100%; aspect-ratio: 1; background: #fff; }
+.thumb{width:100%;height:100%;object-fit:contain;display:block;}
+.checkbox-select {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  z-index: 3;
+  background: rgba(0,0,0,0.6);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.checkbox-select input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  margin: 0;
+}
+.ibody{padding:14px;}
+.iname{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px;color:var(--muted);}
+.asin-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font-main);font-size:12px;outline:none;margin-bottom:10px;transition:all .2s;}
+.asin-input:focus{border-color:var(--accent);background:var(--bg);}
+.istatus{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;margin-bottom:8px;}
+.dot{width:8px;height:8px;border-radius:50%;}
+.dot.waiting{background:var(--muted);}
+.dot.resizing{background:var(--accent);animation:blink 1s infinite;}
+.dot.uploading{background:var(--warn);animation:blink 1s infinite;}
+.dot.done{background:var(--success);}
+.dot.error{background:var(--error);}
+.retry-btn{background:rgba(239,68,68,0.2);border:1px solid var(--error);border-radius:6px;padding:5px 8px;font-size:10px;font-weight:600;color:var(--error);cursor:pointer;margin-top:6px;width:100%;transition:all .2s;}
+.retry-btn:hover{background:var(--error);color:#fff;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.rmv{position:absolute;top:8px;right:8px;width:26px;height:26px;background:rgba(15,17,21,0.8);border:1px solid var(--border);border-radius:8px;color:#fff;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;opacity:0;transition:all .2s;z-index:2;}
+.icard:hover .rmv{opacity:1;}
+.rmv:hover{background:var(--error);border-color:var(--error);}
+
+/* Progress Bar */
+.prog{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:32px;display:none;}
+.prog.on{display:block;}
+.prog-head{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;font-weight:600;}
+.prog-bg{background:var(--surface2);border-radius:10px;height:10px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px;transition:width .4s;width:0%;box-shadow: 0 0 10px rgba(0,153,255,0.5);}
+#currentFile{font-size:12px;margin-top:12px;color:var(--accent);text-align:center;font-weight:500;}
+
+/* Buttons */
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px;}
+.btn{font-family:var(--font-main);font-size:14px;font-weight:600;padding:14px 28px;border-radius:12px;border:none;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:10px;color:#fff;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-p{background: var(--accent); box-shadow: 0 4px 15px rgba(0,153,255,0.3);}
+.btn-p:hover:not(:disabled){transform:translateY(-2px);box-shadow: 0 8px 25px rgba(0,153,255,0.4);}
+.btn-s{background: var(--success); box-shadow: 0 4px 15px rgba(16,185,129,0.2);}
+.btn-s:hover:not(:disabled){transform:translateY(-2px);box-shadow: 0 8px 25px rgba(16,185,129,0.3);}
+.btn-o{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-o:hover:not(:disabled){border-color:var(--accent);background: rgba(0,153,255,0.05);}
+.btn-d{background:transparent;border:1px solid rgba(239,68,68,0.3);color:var(--error);}
+.btn-d:hover:not(:disabled){background:rgba(239,68,68,0.1);border-color:var(--error);}
+.btn-select-delete{background:rgba(239,68,68,0.2);border:1px solid var(--error);color:var(--error);}
+.btn-select-delete:hover:not(:disabled){background:var(--error);color:#fff;}
+
+/* Results Table */
+.res{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:40px;display:none;}
+.res.on{display:block;animation: slideUp 0.5s ease-out;}
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.res-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background: rgba(255,255,255,0.02);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--surface2);padding:14px 20px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+td{padding:16px 20px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+td a{color:var(--accent);text-decoration:none;font-weight:500;}
+td a:hover{text-decoration:underline;}
+.cpybtn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;}
+.cpybtn:hover{border-color:var(--accent);color:var(--accent);}
+.mini{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--border);}
+
+.toast{position:fixed;bottom:32px;right:32px;background:var(--surface);border:1px solid var(--accent);border-radius:16px;padding:16px 24px;font-size:14px;font-weight:600;transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(0.175, 0.885, 0.32, 1.275);z-index:9999;box-shadow: 0 10px 30px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;}
+.toast.on{transform:translateY(0);opacity:1;}
+
+.cors-warn { border-left: 4px solid var(--warn); background: rgba(245, 158, 11, 0.05); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header-flex">
+    <div class="logo-area">
+      <div class="sellersflow-logo">SellersFlow</div>
+      <div class="tool-name">ImageLink Pro</div>
+      <h1>Gerador de Links</h1>
+      <p class="sub">Ferramenta inteligente para redimensionamento e hospedagem em massa com exportação organizada.</p>
+    </div>
+    <div class="badge">V12 · freeimage.host</div>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="s1"><div class="step-num">1</div><span>Configuração</span></div>
+    <div class="step-sep"></div>
+    <div class="step" id="s2"><div class="step-num">2</div><span>Imagens</span></div>
+    <div class="step-sep"></div>
+    <div class="step" id="s3"><div class="step-num">3</div><span>Processamento</span></div>
+    <div class="step-sep"></div>
+    <div class="step" id="s4"><div class="step-num">4</div><span>Conclusão</span></div>
+  </div>
+
+  <div class="cors-warn" id="corsWarn" style="display:none; padding: 16px; border-radius: 12px; margin-bottom: 24px; font-size: 13px; line-height: 1.5;">
+    <strong>⚠ Bloqueio detectado:</strong> Para realizar o upload, você deve baixar este arquivo e abri-lo diretamente no seu navegador.
+  </div>
+
+  <div class="picker-wrap">
+    <div class="picker-title">Selecione o Destino</div>
+    <div class="platforms">
+      <div class="plat" data-p="meli" onclick="selectPlat(this)">
+        <div class="plat-check">✓</div>
+        <span class="plat-icon">🛒</span>
+        <div class="plat-name">Mercado Livre</div>
+        <div class="plat-size">1000 × 1000 px · JPEG</div>
+      </div>
+      <div class="plat" data-p="shopee" onclick="selectPlat(this)">
+        <div class="plat-check">✓</div>
+        <span class="plat-icon">🧡</span>
+        <div class="plat-name">Shopee</div>
+        <div class="plat-size">1200 × 1200 px · JPEG</div>
+      </div>
+      <div class="plat" data-p="walmart" onclick="selectPlat(this)">
+        <div class="plat-check">✓</div>
+        <span class="plat-icon">🔵</span>
+        <div class="plat-name">Walmart / Netshoes</div>
+        <div class="plat-size">1000 × 1000 px · JPEG</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="resize-info" id="resizeInfo" style="background: rgba(0,153,255,0.05); border: 1px solid var(--border); padding: 16px; border-radius: 12px; margin-bottom: 24px; font-size: 13px; display: none;"></div>
+
+  <div class="picker-title">Upload de Arquivos</div>
+  <div class="drop" id="drop" onclick="document.getElementById('fileInput').click()">
+    <span class="drop-icon">📦</span>
+    <div class="drop-title">Arraste imagens ou arquivos .ZIP</div>
+    <div class="drop-sub">JPG, PNG, WEBP ou pacotes compactados</div>
+    <input type="file" id="fileInput" multiple accept="image/*,.zip">
+  </div>
+
+  <div class="grid-head">
+    <div class="lbl" style="font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase;">Fila de Processamento</div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button class="badge" id="selectAllBtn" style="cursor:pointer;" onclick="toggleSelectAll()">Selecionar todos</button>
+      <button class="badge btn-select-delete" id="deleteSelectedBtn" style="cursor:pointer;" onclick="deleteSelected()">🗑 Excluir selecionadas</button>
+      <span class="badge" id="cnt">0 arquivos</span>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="prog" id="prog">
+    <div class="prog-head"><span id="progLbl">Iniciando...</span><span id="progPct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
+    <div id="currentFile"></div>
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-p" id="btnUp" onclick="startUpload()" disabled>
+      <span>🚀 Iniciar Processamento</span>
+    </button>
+    <button class="btn btn-s" id="btnXlsx" onclick="exportXLSX()" disabled>
+      <span>📊 Baixar Planilha Otimizada</span>
+    </button>
+    <button class="btn btn-o" id="btnCsv" onclick="exportCSV()" disabled>CSV</button>
+    <button class="btn btn-d" onclick="clearAll()">Limpar tudo</button>
+  </div>
+
+  <div class="res" id="res">
+    <div class="res-head">
+      <div class="lbl" style="font-weight: 700;">Resultados do Lote</div>
+      <span class="badge" id="doneCount" style="background: var(--success); color: #fff;">0</span>
+    </div>
+    <div style="overflow-x: auto;">
+      <table id="resultTable">
+        <thead>
+          <tr>
+            <th>Prévia</th>
+            <th>Identificador</th>
+            <th>Resolução</th>
+            <th>Tamanho</th>
+            <th>Link Gerado</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div id="toastMsg"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+// ------------------------- CONFIG -------------------------
+const FREEIMAGE_KEY = '6d207e02198a847aa98d0a2a901485a5';
+
+let images = [];
+let currentPlat = null;
+let processing = false;
+const CONCURRENT_LIMIT = 3;
+
+const PLATFORMS = {
+  meli:    { name:'Mercado Livre', w:1000, h:1000, q:0.95 },
+  shopee:  { name:'Shopee',        w:1200, h:1200, q:0.95 },
+  walmart: { name:'Walmart/Netshoes', w:1000, h:1000, q:0.95 }
+};
+
+// ------------------------- HELPERS -------------------------
+function showToast(msg) {
+  let el = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  el.className='toast on';
+  setTimeout(() => el.className='toast', 4000);
+}
+
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtSize(b) { return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB'; }
+
+function extractAsin(filename) {
+  let name = filename.replace(/\.[^.]+$/, '');
+  let match = name.match(/^([A-Za-z0-9]+)/);
+  return match ? match[1] : name;
+}
+
+function getSuffix(filename) {
+  let base = filename.replace(/\.[^.]+$/,'');
+  let parts = base.split('.');
+  return parts.length>=2 ? parts[parts.length-1].toUpperCase() : 'MAIN';
+}
+
+// ------------------------- RENDER & STATE -------------------------
+let selectedIndices = new Set();
+
+function toggleSelectAll() {
+  if (selectedIndices.size === images.length && images.length > 0) {
+    selectedIndices.clear();
+  } else {
+    selectedIndices.clear();
+    images.forEach((_, idx) => selectedIndices.add(idx));
+  }
+  render();
+}
+
+function deleteSelected() {
+  if (selectedIndices.size === 0) {
+    showToast('Nenhuma imagem selecionada.');
+    return;
+  }
+  if (!confirm(`Excluir ${selectedIndices.size} imagem(ns) permanentemente?`)) return;
+  let newImages = [];
+  for (let i = 0; i < images.length; i++) {
+    if (!selectedIndices.has(i)) newImages.push(images[i]);
+  }
+  images = newImages;
+  selectedIndices.clear();
+  render();
+  updateBtns();
+  refreshTable();
+  updateSteps();
+  showToast(`${newImages.length} imagens removidas.`);
+}
+
+function render() {
+  let g = document.getElementById('grid');
+  document.getElementById('cnt').textContent = images.length + (images.length===1?' arquivo':' arquivos');
+  if (!images.length) { g.innerHTML = '<div class="empty" style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--muted); border: 1px solid var(--border); border-radius: 16px;">Nenhum arquivo na fila.</div>'; return; }
+  let html = '';
+  images.forEach((img, i) => {
+    let statusText = {waiting:'Aguardando',resizing:'Redimensionando',uploading:'Enviando',done:'Concluído',error:'Erro'}[img.status]||img.status;
+    let showRetry = (img.status === 'error');
+    let isChecked = selectedIndices.has(i);
+    html += `<div class="icard" data-index="${i}">
+      <div class="thumb-wrap">
+        <div class="checkbox-select"><input type="checkbox" class="img-checkbox" data-idx="${i}" ${isChecked ? 'checked' : ''} onclick="toggleSelect(${i}, this.checked)"></div>
+        <img class="thumb" src="${img.dataUrl}">
+      </div>
+      <button class="rmv" onclick="removeImg(${i})">✕</button>
+      <div class="ibody">
+        <div class="iname" title="${escHtml(img.name)}">${escHtml(img.name)}</div>
+        <input class="asin-input" type="text" placeholder="ASIN/SKU" value="${escHtml(img.asin)}" oninput="saveAsin(${i},this.value)">
+        <div class="istatus"><div class="dot ${img.status}"></div><span>${statusText}</span></div>
+        ${showRetry ? `<button class="retry-btn" onclick="retryImage(${i})">↻ Tentar novamente</button>` : ''}
+      </div>
+    </div>`;
+  });
+  g.innerHTML = html;
+  updateBtns();
+  refreshTable();
+  updateSteps();
+}
+
+function toggleSelect(idx, checked) {
+  if (checked) selectedIndices.add(idx);
+  else selectedIndices.delete(idx);
+  render();
+}
+
+function saveAsin(i, val) { if (images[i]) images[i].asin = val; }
+function removeImg(i) { 
+  images.splice(i,1); 
+  let newSelected = new Set();
+  for (let idx of selectedIndices) {
+    if (idx < i) newSelected.add(idx);
+    else if (idx > i) newSelected.add(idx-1);
+  }
+  selectedIndices = newSelected;
+  render(); 
+}
+function updateBtns() {
+  let has = images.length > 0;
+  let hasDone = images.some(i => i.status==='done');
+  document.getElementById('btnUp').disabled = processing || !(has && currentPlat);
+  document.getElementById('btnXlsx').disabled = !hasDone;
+  document.getElementById('btnCsv').disabled = !hasDone;
+}
+
+function updateSteps() {
+  let has = images.length > 0;
+  let hasDone = images.some(i => i.status==='done');
+  setStep('s1', currentPlat ? 'done' : 'active');
+  setStep('s2', !currentPlat ? '' : (has ? 'done' : 'active'));
+  setStep('s3', !has ? '' : (hasDone ? 'done' : 'active'));
+  setStep('s4', hasDone ? 'active' : '');
+}
+function setStep(id, state) { let el = document.getElementById(id); if(el) el.className = 'step' + (state ? ' ' + state : ''); }
+
+function selectPlat(el) {
+  if(processing) { showToast('Aguarde o processamento atual terminar.'); return; }
+  document.querySelectorAll('.plat').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  currentPlat = el.dataset.p;
+  let cfg = PLATFORMS[currentPlat];
+  let info = document.getElementById('resizeInfo');
+  info.style.display = 'block';
+  info.innerHTML = `<strong>${cfg.name} ativa.</strong> As imagens serão padronizadas para ${cfg.w}x${cfg.h}px.`;
+  updateSteps();
+  updateBtns();
+}
+
+// ------------------------- PROCESS IMAGE FILES -------------------------
+function isImage(filename) {
+  let ext = filename.split('.').pop().toLowerCase();
+  return ['jpg','jpeg','png','gif','webp','bmp'].includes(ext);
+}
+function getMimeType(filename) {
+  let ext = filename.split('.').pop().toLowerCase();
+  let map = { 'jpg':'image/jpeg', 'jpeg':'image/jpeg', 'png':'image/png', 'gif':'image/gif', 'webp':'image/webp', 'bmp':'image/bmp' };
+  return map[ext] || 'image/jpeg';
+}
+
+function processImageFile(f) {
+  return new Promise((resolve) => {
+    if (!isImage(f.name)) { resolve(); return; }
+    let r = new FileReader();
+    r.onload = function(e) {
+      images.push({ 
+        file:f, name:f.name, size:f.size, dataUrl:e.target.result,
+        status:'waiting', link:'', asin:extractAsin(f.name), plat:currentPlat 
+      });
+      render();
+      updateBtns();
+      updateSteps();
+      resolve();
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+async function processZip(zipFile) {
+  showToast('📦 Processando ZIP...');
+  try {
+    let zip = await JSZip.loadAsync(zipFile);
+    let promises = [];
+    zip.forEach((path, entry) => {
+      if (!entry.dir && isImage(entry.name)) {
+        promises.push(entry.async('blob').then(blob => {
+          let file = new File([blob], entry.name, { type: getMimeType(entry.name) });
+          return processImageFile(file);
+        }));
+      }
+    });
+    await Promise.all(promises);
+    showToast('✅ ZIP processado!');
+  } catch(e) { showToast('❌ Erro ao ler ZIP'); }
+}
+
+async function handleFiles(list) {
+  if (!currentPlat) { showToast('⚠ Selecione uma plataforma primeiro!'); return; }
+  for (let f of Array.from(list)) {
+    if (f.name.toLowerCase().endsWith('.zip')) await processZip(f);
+    else await processImageFile(f);
+  }
+  updateBtns();
+}
+
+// ------------------------- RESIZE & UPLOAD -------------------------
+function resizeImage(dataUrl, platKey) {
+  return new Promise(resolve => {
+    let cfg = PLATFORMS[platKey];
+    let img = new Image();
+    img.onload = function() {
+      let canvas = document.createElement('canvas');
+      canvas.width = cfg.w; canvas.height = cfg.h;
+      let ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cfg.w, cfg.h);
+      let scale = Math.min(cfg.w / img.width, cfg.h / img.height);
+      let dw = img.width * scale; let dh = img.height * scale;
+      let dx = (cfg.w - dw) / 2; let dy = (cfg.h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      resolve(canvas.toDataURL('image/jpeg', cfg.q).split(',')[1]);
+    };
+    img.src = dataUrl;
+  });
+}
+
+function uploadXHR(b64, name) {
+  return new Promise(resolve => {
+    let fd = new FormData();
+    fd.append('key', FREEIMAGE_KEY);
+    fd.append('source', b64);
+    fd.append('format', 'json');
+    let xhr = new XMLHttpRequest();
+    xhr.open('POST', 'https://freeimage.host/api/1/upload', true);
+    xhr.onload = () => {
+      try {
+        let d = JSON.parse(xhr.responseText);
+        if (d.status_code === 200 && d.image && d.image.url) resolve({ ok:true, url:d.image.url });
+        else resolve({ ok:false, error:d.error?.message || 'Erro desconhecido' });
+      } catch(e) { resolve({ ok:false }); }
+    };
+    xhr.onerror = () => { 
+      document.getElementById('corsWarn').style.display = 'block';
+      resolve({ ok:false }); 
+    };
+    xhr.send(fd);
+  });
+}
+
+async function processSingleImage(img) {
+  if(img.status === 'done') return true;
+  try {
+    img.status = 'resizing';
+    render();
+    let b64 = await resizeImage(img.dataUrl, currentPlat);
+    img.status = 'uploading';
+    render();
+    let result = await uploadXHR(b64, img.name.replace(/\.[^.]+$/,''));
+    if(result.ok) {
+      img.link = result.url;
+      img.status = 'done';
+      render();
+      return true;
+    } else {
+      img.status = 'error';
+      render();
+      return false;
+    }
+  } catch(e) {
+    img.status = 'error';
+    render();
+    return false;
+  }
+}
+
+async function startUpload() {
+  if(processing) return;
+  if(!currentPlat) { showToast('Selecione a plataforma.'); return; }
+  let pending = images.filter(i => i.status !== 'done');
+  if(!pending.length) { showToast('Todas as imagens já estão concluídas.'); return; }
+  
+  processing = true;
+  updateBtns();
+  document.getElementById('prog').className = 'prog on';
+  let total = images.length;
+  let completed = images.filter(i => i.status === 'done').length;
+  
+  let queue = images.slice();
+  let activePromises = new Set();
+  
+  for(let i = 0; i < queue.length; i++) {
+    let img = queue[i];
+    if(img.status === 'done') {
+      completed++;
+      updProg(completed, total);
+      continue;
+    }
+    let promise = processSingleImage(img).then(() => {
+      completed++;
+      updProg(completed, total);
+      activePromises.delete(promise);
+    });
+    activePromises.add(promise);
+    if(activePromises.size >= CONCURRENT_LIMIT) {
+      await Promise.race(activePromises);
+    }
+  }
+  await Promise.all(activePromises);
+  
+  document.getElementById('prog').className = 'prog';
+  processing = false;
+  updateBtns();
+  showToast('Processamento finalizado!');
+}
+
+function updProg(done, total) {
+  let p = total>0?Math.round(done/total*100):0;
+  document.getElementById('progFill').style.width = p+'%';
+  document.getElementById('progPct').textContent = p+'%';
+  document.getElementById('progLbl').textContent = `Processando ${done} de ${total}...`;
+  let curr = images.find(img => img.status === 'uploading' || img.status === 'resizing');
+  document.getElementById('currentFile').innerText = curr ? `Enviando: ${curr.name}` : '';
+}
+
+async function retryImage(i) {
+  if(processing) { showToast('Aguarde o processamento atual.'); return; }
+  let img = images[i];
+  if(img.status !== 'error') return;
+  img.status = 'waiting';
+  render();
+  startUpload();
+}
+
+// ------------------------- EXPORT -------------------------
+function exportXLSX() {
+  let done = images.filter(i => i.status === 'done');
+  if(!done.length) return;
+  let groups = {};
+  done.forEach(img => {
+    let key = img.asin || 'Sem_ID';
+    if(!groups[key]) groups[key] = { plat: img.plat, size: 0, links: {} };
+    let suffix = getSuffix(img.name);
+    groups[key].links[suffix] = img.link;
+    groups[key].size += img.size;
+  });
+  let allSuffixes = new Set();
+  for(let g of Object.values(groups)) {
+    Object.keys(g.links).forEach(s => allSuffixes.add(s));
+  }
+  let suffixList = Array.from(allSuffixes).sort();
+  let headers = ['Item', 'Código (ASIN/SKU)', 'Plataforma', 'Resolução', 'Tamanho Total', ...suffixList.map(s => `Imagem ${s}`)];
+  let rows = [];
+  let idx = 1;
+  for(let [key, g] of Object.entries(groups)) {
+    let row = [
+      idx++,
+      key,
+      PLATFORMS[g.plat] ? PLATFORMS[g.plat].name : g.plat,
+      PLATFORMS[g.plat] ? `${PLATFORMS[g.plat].w}x${PLATFORMS[g.plat].h}` : '',
+      fmtSize(g.size)
+    ];
+    for(let suf of suffixList) {
+      row.push(g.links[suf] || '');
+    }
+    rows.push(row);
+  }
+  let ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  let wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Links');
+  XLSX.writeFile(wb, `ImageLink_Pro_${currentPlat || 'geral'}.xlsx`);
+}
+
+function exportCSV() {
+  let done = images.filter(i => i.status === 'done');
+  let csv = '\uFEFF"ASIN/SKU","Arquivo","Link"\n';
+  done.forEach(img => { csv += `"${img.asin}","${img.name}","${img.link}"\n`; });
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'links.csv'; a.click();
+}
+
+function refreshTable() {
+  let done = images.filter(i => i.status === 'done');
+  let res = document.getElementById('res');
+  document.getElementById('doneCount').textContent = done.length;
+  if (!done.length) { res.className='res'; return; }
+  res.className = 'res on';
+  let html = '';
+  done.forEach(img => {
+    let linkEsc = img.link.replace(/"/g, '&quot;');
+    html += `<tr>
+      <td><img class="mini" src="${img.dataUrl}"></td>
+      <td style="font-weight:700">${escHtml(img.asin)}</td>
+      <td style="color:var(--muted)">${PLATFORMS[img.plat]?PLATFORMS[img.plat].w+'x'+PLATFORMS[img.plat].h:'-'}</td>
+      <td style="color:var(--muted)">${fmtSize(img.size)}</td>
+      <td><a href="${img.link}" target="_blank">Ver Link</a></td>
+      <td><button class="cpybtn" data-link="${linkEsc}">Copiar</button></td>
+    </tr>`;
+  });
+  document.getElementById('tbody').innerHTML = html;
+  document.querySelectorAll('.cpybtn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      let link = btn.getAttribute('data-link');
+      navigator.clipboard.writeText(link).then(() => {
+        btn.textContent='✓'; setTimeout(() => btn.textContent='Copiar', 2000);
+      });
+    });
+  });
+}
+
+function clearAll() {
+  if(processing) { showToast('Aguardar processamento finalizar.'); return; }
+  if(images.length && !confirm('Remover TODAS as imagens e links? Essa ação é irreversível.')) return;
+  images = [];
+  selectedIndices.clear();
+  render();
+  updateBtns();
+  refreshTable();
+  updateSteps();
+}
+
+// ------------------------- EVENTOS INICIAIS -------------------------
+document.getElementById('drop').addEventListener('dragover', e => { e.preventDefault(); document.getElementById('drop').classList.add('over'); });
+document.getElementById('drop').addEventListener('dragleave', () => document.getElementById('drop').classList.remove('over'));
+document.getElementById('drop').addEventListener('drop', e => { e.preventDefault(); document.getElementById('drop').classList.remove('over'); handleFiles(e.dataTransfer.files); });
+document.getElementById('fileInput').addEventListener('change', function(){ handleFiles(this.files); this.value=''; });
+
+render();
+</script>
+</body>
+</html>
